@@ -49,7 +49,7 @@ label{font-size:var(--t4);color:var(--mut)}
 #mm{position:absolute;top:60px;right:16px;width:240px;padding:8px;border-radius:var(--r1);background:var(--bg);box-shadow:0 0 0 1px var(--line),0 16px 48px #0d1f4533}#mm[hidden]{display:none}#mm p{padding:8px 12px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}#mm :is(b,.mut){display:block;overflow-wrap:anywhere}#mm button{display:block;width:100%;padding:8px 12px;border:0;background:none;text-align:start}#mm button:hover{background:var(--tint)}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;padding:4px max(4px,50% - 360px) calc(4px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 24px #0d1f4512}nav:empty{display:none}
 nav a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:var(--tap);padding:8px 0;border-radius:var(--r2);font-size:var(--t5);line-height:1.4;color:var(--mut);text-decoration:none;white-space:nowrap}nav a:hover{color:var(--b)}
-nav a[aria-current]{color:var(--b);font-weight:700}
+nav a[aria-current]{background:var(--tint);color:var(--b);font-weight:700}
 nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body:not([data-st=in]) :is(nav,#me){display:none}
 
