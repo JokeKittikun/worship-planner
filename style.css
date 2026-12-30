@@ -142,6 +142,13 @@ main>.gate{max-width:420px;margin:0 auto;padding-top:12vh;display:grid;gap:16px;
 #live .flow{gap:10px}#live .flow span{padding:4px 16px;background:#1d2a47;font-size:clamp(20px,2.6vw,30px)}#live .flow .c{background:#f0d9a4;color:var(--ink)}
 #live .row{margin-top:auto;gap:12px}#live button{background:#1d2a47;border-color:#4a5a7d;color:#fff}#live button:disabled{opacity:.4}
 
+/* จอเล็ก Media Reference */
+#pip{position:fixed;z-index:6;width:300px;border-radius:var(--r2);overflow:hidden;background:var(--ink);box-shadow:0 0 0 1px #ffffff24,0 16px 48px #0d1f4566}#pip[hidden]{display:none}
+#pip .bar{display:flex;align-items:center;gap:8px;min-height:48px;padding-left:12px;color:#fff;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}#pip .bar:focus-visible{outline-offset:-3px}#pip.mv .bar{cursor:grabbing}#pip.mv :is(iframe,video){pointer-events:none}
+#pip i{flex:none;width:12px;height:18px;background:radial-gradient(circle,#ffffff99 1.5px,transparent 2px) 0 0/6px 6px}#pip b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#pip :is(a,button){flex:none;display:grid;place-items:center;width:44px;height:48px;min-height:0;padding:0;border:0;border-radius:0;background:none;color:#fff}#pip .bar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}#pip button+*{margin:0}
+#pip :is(iframe,video,audio){display:block;width:100%;height:var(--h,auto);border:0;background:#000}#pip :is(iframe,video){aspect-ratio:16/9}
+@media(min-width:760px){#pip{width:400px}}
 #toast{position:fixed;bottom:84px;left:50%;translate:-50%;z-index:9;width:max-content;max-width:90vw;padding:12px 20px;border-radius:var(--r2);background:var(--ink);color:#fff;font-size:16px}#toast:empty{display:none}
 
 /* จอกว้าง: หน้าตาชุดเดียวกับมือถือ แต่กระจายเนื้อหาออกด้านข้างให้เต็มจอ */
