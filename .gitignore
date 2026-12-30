@@ -1,0 +1,6 @@
+# ข้อมูลจริงของทีม ห้ามขึ้น GitHub
+private/
+node_modules/
+.firebase/
+*.log
+.DS_Store

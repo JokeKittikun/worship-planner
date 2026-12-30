@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // ผู้ใช้ที่อนุญาตอยู่ใน members/{อีเมลตัวพิมพ์เล็ก}: { name, role: 'admin' | 'lead' | 'view', rounds: [รหัสรอบ] }
+    function email() { return request.auth.token.email.lower(); }
+    function google() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return get(/databases/$(db)/documents/members/$(email())).data; }
+    function member() { return google() && exists(/databases/$(db)/documents/members/$(email())); }
+    function admin() { return member() && me().role == 'admin'; }
+    function lead() { return member() && me().role == 'lead'; }
+    function leads(id) { return lead() && id in me().rounds; }
+    // ทุกการบันทึกต้องลงชื่อจริงของคนที่แก้
+    function signed() { return request.resource.data.by == me().name; }
+
+    match /members/{id} {
+      allow get: if google() && (id == email() || admin());
+      allow list: if admin();
+      // ผู้ดูแลแก้สิทธิ์ของตัวเองไม่ได้ จึงมีผู้ดูแลเหลืออย่างน้อย 1 คนเสมอ
+      allow create, update: if admin() && id != email() && id == id.lower() && signed()
+        && request.resource.data.name is string && request.resource.data.name.size() > 0
+        && request.resource.data.role in ['admin', 'lead', 'view']
+        && request.resource.data.rounds is list;
+      allow delete: if admin() && id != email();
+    }
+
+    match /meta/{id} {
+      allow read: if member();
+      allow write: if admin();
+    }
+
+    match /songs/{id} {
+      allow read: if member();
+      allow create: if (admin() || lead()) && signed();
+      allow update: if admin() && signed();
+      allow delete: if admin();
+    }
+
+    match /camps/{camp} {
+      allow read: if member();
+      allow create, update: if admin() && signed();
+
+      match /rounds/{id} {
+        allow read: if member();
+        allow create: if admin() && signed();
+        allow update: if (admin() || leads(id)) && signed();
+        allow delete: if admin();
+      }
+      match /ev/{id} {
+        allow read: if member();
+        allow create: if (admin() || leads(request.resource.data.get('r', ''))) && signed();
+        allow update: if (admin() || (leads(resource.data.get('r', '')) && leads(request.resource.data.get('r', '')))) && signed();
+        allow delete: if admin() || leads(resource.data.get('r', ''));
+      }
+      match /people/{id} {
+        allow read: if member();
+        allow create: if (admin() || leads(request.resource.data.g)) && signed();
+        allow update: if admin() && signed();
+        allow delete: if admin();
+      }
+      match /bud/{id} {
+        allow read: if member();
+        allow create, update: if admin() && signed();
+        allow delete: if admin();
+      }
+    }
+  }
+}
