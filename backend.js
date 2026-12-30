@@ -1,6 +1,8 @@
 // ส่วนที่คุยกับ Firebase ทั้งหมดอยู่ในไฟล์นี้
 import config from './config.js';
 const V = 'https://www.gstatic.com/firebasejs/13.5.1/';
+// โฟลเดอร์ที่เว็บอยู่ เช่น /worship-planner/ ใช้ทำที่อยู่แบบ /worship-planner/bc2027
+export const root = new URL('.', import.meta.url).pathname;
 export const ready = Boolean(config.apiKey && config.projectId);
 
 let auth, db, A, F;
@@ -29,6 +31,8 @@ export async function logout() {
 }
 const read = d => { const x = d.data({ serverTimestamps: 'estimate' }); if (x.at?.toMillis) x.at = x.at.toMillis(); return { ...x, id: d.id }; };
 export const watch = (path, cb, err) => F.onSnapshot(F.collection(db, path), s => cb(s.docs.map(read)), err);
+// อ่านจากเซิร์ฟเวอร์เท่านั้น ใช้ตอนสำรองข้อมูล เพื่อให้ได้ข้อมูลครบและล่าสุด
+export const list = async path => (await F.getDocsFromServer(F.collection(db, path))).docs.map(read);
 export const watchDoc = (path, cb, err) => F.onSnapshot(F.doc(db, path), d => cb(d.exists() ? read(d) : null, d.metadata.fromCache), err);
 
 // ops: { type: 'set' | 'update' | 'delete', path, data }  ค่า undefined ใน update หมายถึงลบช่องนั้น

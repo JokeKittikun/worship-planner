@@ -1,7 +1,8 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // ผู้ใช้ที่อนุญาตอยู่ใน members/{อีเมลตัวพิมพ์เล็ก}: { name, role: 'admin' | 'lead' | 'view', rounds: [รหัสรอบ] }
+    // ทุกคนที่มีลิงก์ดูข้อมูลค่ายได้โดยไม่ต้องเข้าสู่ระบบ ยกเว้น members ที่มีอีเมล
+    // คนที่แก้ไขได้อยู่ใน members/{อีเมลตัวพิมพ์เล็ก}: { name, role: 'admin' | 'lead' | 'view', rounds: [รหัสรอบ] }
     function email() { return request.auth.token.email.lower(); }
     function google() { return request.auth != null && request.auth.token.email_verified == true; }
     function me() { return get(/databases/$(db)/documents/members/$(email())).data; }
@@ -24,41 +25,42 @@ service cloud.firestore {
     }
 
     match /meta/{id} {
-      allow read: if member();
+      allow read: if true;
       allow write: if admin();
     }
 
     match /songs/{id} {
-      allow read: if member();
+      allow read: if true;
       allow create: if (admin() || lead()) && signed();
       allow update: if admin() && signed();
       allow delete: if admin();
     }
 
     match /camps/{camp} {
-      allow read: if member();
+      allow read: if true;
       allow create, update: if admin() && signed();
+      allow delete: if admin();
 
       match /rounds/{id} {
-        allow read: if member();
+        allow read: if true;
         allow create: if admin() && signed();
         allow update: if (admin() || leads(id)) && signed();
         allow delete: if admin();
       }
       match /ev/{id} {
-        allow read: if member();
+        allow read: if true;
         allow create: if (admin() || leads(request.resource.data.get('r', ''))) && signed();
         allow update: if (admin() || (leads(resource.data.get('r', '')) && leads(request.resource.data.get('r', '')))) && signed();
         allow delete: if admin() || leads(resource.data.get('r', ''));
       }
       match /people/{id} {
-        allow read: if member();
+        allow read: if true;
         allow create: if (admin() || leads(request.resource.data.g)) && signed();
         allow update: if admin() && signed();
         allow delete: if admin();
       }
       match /bud/{id} {
-        allow read: if member();
+        allow read: if true;
         allow create, update: if admin() && signed();
         allow delete: if admin();
       }

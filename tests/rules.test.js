@@ -24,9 +24,15 @@ beforeEach(async () => {
 });
 const paths = ['meta/app', 'camps/c1', 'songs/s1', C + 'rounds/r1', C + 'ev/e1', C + 'people/p1', C + 'bud/b1'];
 
-test('outsiders read nothing', async () => {
-  for (const db of [env.unauthenticatedContext().firestore(), user('stranger@x.test'), user('admin@x.test', false)])
-    for (const p of paths) await no(getDoc(doc(db, p)));
+test('anyone reads camp data, nobody outside edits or sees members', async () => {
+  for (const db of [env.unauthenticatedContext().firestore(), user('stranger@x.test'), user('admin@x.test', false)]) {
+    for (const p of paths) { await yes(getDoc(doc(db, p))); await no(updateDoc(doc(db, p), { z: 1, by: 'Admin' })); await no(deleteDoc(doc(db, p))); }
+    for (const p of ['camps', 'songs', C + 'rounds', C + 'ev', C + 'people', C + 'bud']) { await yes(getDocs(collection(db, p))); await no(setDoc(doc(db, p + '/new'), { n: 'n', r: 'r1', g: 'r1', by: 'Admin' })); }
+    await no(getDocs(collection(db, 'members')));
+    await no(getDoc(doc(db, 'members/lead@x.test')));
+    await no(setDoc(doc(db, 'members/new@x.test'), { name: 'N', role: 'admin', rounds: [], by: 'Admin' }));
+    await no(getDoc(doc(db, 'other/x')));
+  }
   await yes(getDoc(doc(user('stranger@x.test'), 'members/stranger@x.test')));
   await no(setDoc(doc(user('stranger@x.test'), 'members/stranger@x.test'), { name: 'S', role: 'admin', rounds: [], by: 'S' }));
 });
@@ -72,6 +78,13 @@ test('admins manage everything except their own access', async () => {
   await no(updateDoc(doc(db, 'members/admin@x.test'), { role: 'view', by }));
   await no(deleteDoc(doc(db, 'members/admin@x.test')));
   await yes(deleteDoc(doc(db, 'members/view@x.test')));
+});
+test('only admins delete a camp with everything in it', async () => {
+  for (const m of ['lead', 'view']) await no(deleteDoc(doc(user(m + '@x.test'), 'camps/c1')));
+  const db = user('admin@x.test'), b = writeBatch(db);
+  for (const p of ['rounds/r1', 'rounds/r2', 'ev/e1', 'ev/e2', 'ev/e3', 'people/p1', 'bud/b1']) b.delete(doc(db, C + p));
+  b.delete(doc(db, 'camps/c1'));
+  await yes(b.commit());
 });
 test('a full import fits in one batch', async () => {
   const db = user('admin@x.test'), b = writeBatch(db);
